@@ -25,23 +25,23 @@
       <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">☰</button>
     </div>
     <nav class="sidebar-nav">
-      <a href="#" class="nav-item active" data-section="dashboard">
+      <a href="#dashboard" class="nav-item active" data-section="dashboard">
         <span class="nav-icon">◈</span>
         <span class="nav-label">Dashboard</span>
       </a>
-      <a href="#" class="nav-item" data-section="systems">
+      <a href="#systems" class="nav-item" data-section="systems">
         <span class="nav-icon">⚙</span>
         <span class="nav-label">Systems</span>
       </a>
-      <a href="#" class="nav-item" data-section="agents">
+      <a href="#agents" class="nav-item" data-section="agents">
         <span class="nav-icon">◆</span>
         <span class="nav-label">Agents</span>
       </a>
-      <a href="#" class="nav-item" data-section="logs">
+      <a href="#logs" class="nav-item" data-section="logs">
         <span class="nav-icon">⊞</span>
         <span class="nav-label">Logs</span>
       </a>
-      <a href="#" class="nav-item" data-section="config">
+      <a href="#config" class="nav-item" data-section="config">
         <span class="nav-icon">◉</span>
         <span class="nav-label">Config</span>
       </a>
@@ -70,7 +70,7 @@
     </header>
 
     <!-- Arc Reactor / Heartbeat Section -->
-    <section class="heartbeat-section">
+    <section class="heartbeat-section" id="dashboard">
       <div class="arc-reactor">
         <div class="arc-ring arc-ring-outer"></div>
         <div class="arc-ring arc-ring-mid"></div>
@@ -102,7 +102,7 @@
     </section>
 
     <!-- Metrics Cards Grid -->
-    <section class="cards-grid">
+    <section class="cards-grid" id="systems">
       <!-- Hermes Health -->
       <div class="card card-status-ok">
         <div class="card-header">
@@ -284,7 +284,7 @@
       </div>
 
       <!-- PC Status — JARVIS/HUD Premium Redesign -->
-      <div class="card card-wide card-pcstatus card-pc-hud">
+      <div class="card card-wide card-pcstatus card-pc-hud" id="config">
         <div class="card-header">
           <span class="card-title pc-hud-title">
             <span class="pc-hud-icon">◈</span>
@@ -442,7 +442,7 @@
     </section>
 
     <!-- Live Agent Activity -->
-    <section class="activity-section">
+    <section class="activity-section" id="agents">
       <div class="section-header">
         <h2>Live Agent Activity</h2>
         <div class="activity-legend">
@@ -455,6 +455,7 @@
       <div class="activity-timeline" id="activityTimeline">
         <!-- populated by JS -->
       </div>
+      <span id="logs" class="section-anchor"></span>
     </section>
   </main>
 

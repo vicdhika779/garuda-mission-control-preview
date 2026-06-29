@@ -38,21 +38,69 @@
     overlay.addEventListener('click', closeSidebar);
   }
 
-  // Close sidebar on nav link click (mobile)
-  document.querySelectorAll('.nav-item').forEach(function (link) {
-    link.addEventListener('click', function () {
+  // Close sidebar on Escape key
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+      closeSidebar();
+    }
+  });
+
+  // ============================================
+  // Sidebar Nav: active state + smooth scroll
+  // ============================================
+  const navItems = document.querySelectorAll('.nav-item');
+  const allSections = [];
+
+  // Collect all section elements referenced by nav links
+  navItems.forEach(function (link) {
+    var href = link.getAttribute('href');
+    if (href && href.startsWith('#')) {
+      var target = document.getElementById(href.substring(1));
+      if (target) allSections.push({ el: target, link: link, id: href.substring(1) });
+    }
+
+    // Update active on click
+    link.addEventListener('click', function (e) {
+      // Remove active from all nav items
+      navItems.forEach(function (item) { item.classList.remove('active'); });
+      link.classList.add('active');
+
+      // Close sidebar on mobile
       if (window.innerWidth <= 768) {
         closeSidebar();
       }
     });
   });
 
-  // Close on Escape key
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && sidebar.classList.contains('open')) {
-      closeSidebar();
-    }
-  });
+  // IntersectionObserver: highlight active nav on scroll
+  if (allSections.length > 0 && 'IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      // Find the most visible section
+      var best = null;
+      var bestRatio = 0;
+      entries.forEach(function (entry) {
+        if (entry.intersectionRatio > bestRatio) {
+          bestRatio = entry.intersectionRatio;
+          best = entry.target;
+        }
+      });
+      if (best) {
+        var id = best.id;
+        navItems.forEach(function (item) {
+          var href = item.getAttribute('href');
+          if (href === '#' + id) {
+            item.classList.add('active');
+          } else {
+            item.classList.remove('active');
+          }
+        });
+      }
+    }, { threshold: [0, 0.15, 0.3, 0.5, 0.7, 0.9, 1] });
+
+    allSections.forEach(function (s) {
+      observer.observe(s.el);
+    });
+  }
 
   // ============================================
   // Live Clock

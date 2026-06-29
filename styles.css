@@ -96,6 +96,22 @@ body::after {
   z-index: 1;
 }
 
+/* Scroll targets: account for fixed sidebar height */
+#dashboard, #systems, #agents, #config {
+  scroll-margin-top: 20px;
+}
+
+/* Lightweight anchor for sections without their own element (e.g. Logs) */
+.section-anchor {
+  display: block;
+  height: 1px;
+  width: 100%;
+  pointer-events: none;
+}
+#logs.section-anchor {
+  scroll-margin-top: 20px;
+}
+
 /* --- Scrollbar --- */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg-primary); }
