@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Garuda Mission Control</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Left Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-icon">
+        <svg viewBox="0 0 40 40" width="36" height="36">
+          <circle cx="20" cy="20" r="18" fill="none" stroke="#d42020" stroke-width="2"/>
+          <circle cx="20" cy="20" r="12" fill="none" stroke="#d42020" stroke-width="1.5"/>
+          <circle cx="20" cy="20" r="5" fill="#d42020" opacity="0.8"/>
+          <line x1="20" y1="2" x2="20" y2="6" stroke="#f5c518" stroke-width="1.5"/>
+          <line x1="20" y1="34" x2="20" y2="38" stroke="#f5c518" stroke-width="1.5"/>
+          <line x1="2" y1="20" x2="6" y2="20" stroke="#f5c518" stroke-width="1.5"/>
+          <line x1="34" y1="20" x2="38" y2="20" stroke="#f5c518" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <span class="sidebar-title">GARUDA</span>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">☰</button>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-section="dashboard">
+        <span class="nav-icon">◈</span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-section="systems">
+        <span class="nav-icon">⚙</span>
+        <span class="nav-label">Systems</span>
+      </a>
+      <a href="#" class="nav-item" data-section="agents">
+        <span class="nav-icon">◆</span>
+        <span class="nav-label">Agents</span>
+      </a>
+      <a href="#" class="nav-item" data-section="logs">
+        <span class="nav-icon">⊞</span>
+        <span class="nav-label">Logs</span>
+      </a>
+      <a href="#" class="nav-item" data-section="config">
+        <span class="nav-icon">◉</span>
+        <span class="nav-label">Config</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="status-indicator">
+        <span class="status-dot active"></span>
+        <span class="status-text">Online</span>
+      </div>
+      <div class="sidebar-version">v2.4.1</div>
+    </div>
+  </aside>
+
+  <!-- Overlay for mobile drawer -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Main Content -->
+  <main class="main-content" id="mainContent">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <h1 class="dashboard-title">GARUDA MISSION CONTROL</h1>
+      <div class="top-bar-right">
+        <span class="clock" id="clock">--:--:--</span>
+        <span class="badge badge-live">LIVE</span>
+      </div>
+    </header>
+
+    <!-- Arc Reactor / Heartbeat Section -->
+    <section class="heartbeat-section">
+      <div class="arc-reactor">
+        <div class="arc-ring arc-ring-outer"></div>
+        <div class="arc-ring arc-ring-mid"></div>
+        <div class="arc-ring arc-ring-inner"></div>
+        <div class="arc-core">
+          <svg viewBox="0 0 80 80" width="70" height="70">
+            <circle cx="40" cy="40" r="38" fill="none" stroke="#d42020" stroke-width="1.5"/>
+            <circle cx="40" cy="40" r="28" fill="none" stroke="#d42020" stroke-width="1"/>
+            <circle cx="40" cy="40" r="16" fill="#d42020" opacity="0.3"/>
+            <path d="M40 6 Q44 30 60 30 Q44 30 40 74 Q36 30 20 30 Q36 30 40 6Z" fill="none" stroke="#f5c518" stroke-width="1.2" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="arc-pulse"></div>
+      </div>
+      <div class="heartbeat-stats">
+        <div class="hb-item">
+          <span class="hb-label">Uptime</span>
+          <span class="hb-value" id="uptime">14d 07h 32m</span>
+        </div>
+        <div class="hb-item">
+          <span class="hb-label">System Load</span>
+          <span class="hb-value">23%</span>
+        </div>
+        <div class="hb-item">
+          <span class="hb-label">Response</span>
+          <span class="hb-value">42ms</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metrics Cards Grid -->
+    <section class="cards-grid">
+      <!-- Hermes Health -->
+      <div class="card card-status-ok">
+        <div class="card-header">
+          <span class="card-title">Hermes Health</span>
+          <span class="card-badge ok">OK</span>
+        </div>
+        <div class="card-body">
+          <div class="metric-row">
+            <span>Status</span>
+            <span class="metric-val ok">Operational</span>
+          </div>
+          <div class="metric-row">
+            <span>Session</span>
+            <span class="metric-val">ACT-7841</span>
+          </div>
+          <div class="metric-row">
+            <span>Latency</span>
+            <span class="metric-val">38ms</span>
+          </div>
+          <div class="metric-row">
+            <span>Errors</span>
+            <span class="metric-val ok">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gateway -->
+      <div class="card card-status-ok">
+        <div class="card-header">
+          <span class="card-title">Gateway</span>
+          <span class="card-badge ok">LIVE</span>
+        </div>
+        <div class="card-body">
+          <div class="metric-row">
+            <span>Provider</span>
+            <span class="metric-val">OpenRouter</span>
+          </div>
+          <div class="metric-row">
+            <span>Model</span>
+            <span class="metric-val">v4-flash</span>
+          </div>
+          <div class="metric-row">
+            <span>RPM</span>
+            <span class="metric-val">142/min</span>
+          </div>
+          <div class="metric-row">
+            <span>Queue</span>
+            <span class="metric-val ok">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Website -->
+      <div class="card card-status-ok">
+        <div class="card-header">
+          <span class="card-title">Website</span>
+          <span class="card-badge ok">200</span>
+        </div>
+        <div class="card-body">
+          <div class="metric-row">
+            <span>Status</span>
+            <span class="metric-val ok">Online</span>
+          </div>
+          <div class="metric-row">
+            <span>SSL</span>
+            <span class="metric-val ok">Valid</span>
+          </div>
+          <div class="metric-row">
+            <span>Uptime</span>
+            <span class="metric-val">99.8%</span>
+          </div>
+          <div class="metric-row">
+            <span>Ping</span>
+            <span class="metric-val">21ms</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report Cron -->
+      <div class="card card-warn">
+        <div class="card-header">
+          <span class="card-title">Report Cron</span>
+          <span class="card-badge warn">WARN</span>
+        </div>
+        <div class="card-body">
+          <div class="metric-row">
+            <span>Schedule</span>
+            <span class="metric-val">06:00 UTC</span>
+          </div>
+          <div class="metric-row">
+            <span>Last Run</span>
+            <span class="metric-val">06:00:23</span>
+          </div>
+          <div class="metric-row">
+            <span>Duration</span>
+            <span class="metric-val">12.4s</span>
+          </div>
+          <div class="metric-row">
+            <span>Next</span>
+            <span class="metric-val warn">23h 45m</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Token Balance -->
+      <div class="card card-status-ok">
+        <div class="card-header">
+          <span class="card-title">Token Balance</span>
+          <span class="card-badge ok">OK</span>
+        </div>
+        <div class="card-body">
+          <div class="metric-row">
+            <span>Available</span>
+            <span class="metric-val">847,291</span>
+          </div>
+          <div class="metric-row">
+            <span>Used Today</span>
+            <span class="metric-val">142,506</span>
+          </div>
+          <div class="metric-row">
+            <span>Avg / Call</span>
+            <span class="metric-val">2,847</span>
+          </div>
+          <div class="metric-row">
+            <span>Budget</span>
+            <span class="metric-val ok">64%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Worker Radar -->
+      <div class="card card-status-ok">
+        <div class="card-header">
+          <span class="card-title">Worker Radar</span>
+          <span class="card-badge ok">4</span>
+        </div>
+        <div class="card-body">
+          <div class="metric-row">
+            <span>Active</span>
+            <span class="metric-val ok">3</span>
+          </div>
+          <div class="metric-row">
+            <span>Idle</span>
+            <span class="metric-val">1</span>
+          </div>
+          <div class="metric-row">
+            <span>Queued</span>
+            <span class="metric-val">2</span>
+          </div>
+          <div class="metric-row">
+            <span>Avg Time</span>
+            <span class="metric-val">18.3s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Memory Graph -->
+      <div class="card card-status-ok card-wide">
+        <div class="card-header">
+          <span class="card-title">Memory Graph</span>
+          <span class="card-badge ok">STABLE</span>
+        </div>
+        <div class="card-body card-body-graph">
+          <div class="graph-visual" id="memoryGraph">
+            <div class="graph-bar" style="height:45%"></div>
+            <div class="graph-bar" style="height:62%"></div>
+            <div class="graph-bar" style="height:38%"></div>
+            <div class="graph-bar" style="height:71%"></div>
+            <div class="graph-bar" style="height:55%"></div>
+            <div class="graph-bar" style="height:48%"></div>
+            <div class="graph-bar" style="height:59%"></div>
+            <div class="graph-bar" style="height:42%"></div>
+            <div class="graph-bar active" style="height:53%"></div>
+          </div>
+          <div class="graph-meta">
+            <span>Peak: 71% · Avg: 53% · Nodes: 9</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Agent Activity -->
+    <section class="activity-section">
+      <div class="section-header">
+        <h2>Live Agent Activity</h2>
+        <div class="activity-legend">
+          <span><span class="legend-dot run"></span> RUN</span>
+          <span><span class="legend-dot idle"></span> IDLE</span>
+          <span><span class="legend-dot pass"></span> PASS</span>
+          <span><span class="legend-dot warn"></span> WARN</span>
+        </div>
+      </div>
+      <div class="activity-timeline" id="activityTimeline">
+        <!-- populated by JS -->
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
