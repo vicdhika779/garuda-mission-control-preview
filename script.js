@@ -263,150 +263,54 @@
   };
 
   // ============================================
-  // PC Status — Premium HUD Animation
+  // PC Status — subtle preview animation
   // ============================================
-  // Drive: CPU gauge arc, GPU radar info, memory segments,
-  //        disk ring, network wave, health label, thermal pill
-  var pcState = {
-    cpuPct: 23,
-    memUsedPct: 44,
-    memCachePct: 18,
-    gpuPct: 45,
-    diskPct: 50,
-    netPct: 35,
-    tempPct: 41
-  };
-
-  // Circumference of a circle with r=50 = 2*PI*50 ≈ 314.16
-  var GAUGE_CIRCUMFERENCE = 2 * Math.PI * 50; // ~314.16
-
-  function setGaugeArc(gaugeId, pct, color) {
-    var arc = document.getElementById(gaugeId);
-    if (!arc) return;
-    var offset = GAUGE_CIRCUMFERENCE * (1 - pct / 100);
-    arc.setAttribute('stroke-dashoffset', offset);
-    if (color) arc.setAttribute('stroke', color);
-  }
-
-  function setRingArc(ringId, pct, color) {
-    var ring = document.getElementById(ringId);
-    if (!ring) return;
-    var circumference = 2 * Math.PI * 18; // r=18 → ~113.1
-    var offset = circumference * (1 - pct / 100);
-    ring.setAttribute('stroke-dashoffset', offset);
-    if (color) ring.setAttribute('stroke', color);
-  }
-
-  function updatePcStatus() {
-    // Drift each metric randomly
-    pcState.cpuPct = Math.min(95, Math.max(5, pcState.cpuPct + (Math.random() - 0.5) * 10));
-    pcState.memUsedPct = Math.min(80, Math.max(15, pcState.memUsedPct + (Math.random() - 0.5) * 8));
-    pcState.memCachePct = Math.min(40, Math.max(5, pcState.memCachePct + (Math.random() - 0.5) * 6));
-    // Ensure used + cache <= 95
-    if (pcState.memUsedPct + pcState.memCachePct > 92) {
-      pcState.memCachePct = Math.max(5, 92 - pcState.memUsedPct);
-    }
-    pcState.gpuPct = Math.min(95, Math.max(5, pcState.gpuPct + (Math.random() - 0.5) * 12));
-    pcState.diskPct = Math.min(95, Math.max(5, pcState.diskPct + (Math.random() - 0.5) * 4));
-    pcState.netPct = Math.min(90, Math.max(10, pcState.netPct + (Math.random() - 0.5) * 8));
-    pcState.tempPct = Math.min(85, Math.max(15, pcState.tempPct + (Math.random() - 0.5) * 5));
-
-    var cpu = Math.round(pcState.cpuPct);
-    var memUsed = Math.round(pcState.memUsedPct);
-    var memCache = Math.round(pcState.memCachePct);
-    var memFree = Math.max(0, 100 - memUsed - memCache);
-    var gpu = Math.round(pcState.gpuPct);
-    var disk = Math.round(pcState.diskPct);
-    var net = Math.round(pcState.netPct);
-    var temp = Math.round(35 + pcState.tempPct * 0.7);
-
-    // CPU Gauge
-    var cpuColor = cpu < 50 ? '#22c55e' : cpu < 75 ? '#f5c518' : '#d42020';
-    setGaugeArc('pcGaugeArc', cpu, cpuColor);
-    var gaugePct = document.getElementById('pcGaugePct');
-    if (gaugePct) gaugePct.textContent = cpu + '%';
-    var gaugeTemp = document.getElementById('pcGaugeTemp');
-    if (gaugeTemp) gaugeTemp.textContent = temp + '°C';
-
-    // Mini stats
-    var miniCpu = document.getElementById('pcMiniCpu');
-    if (miniCpu) miniCpu.textContent = cpu + '%';
-    var miniNet = document.getElementById('pcMiniNet');
-    if (miniNet) miniNet.textContent = (10 + net * 1.2).toFixed(0) + ' Mbps';
-    var miniTemp = document.getElementById('pcMiniTemp');
-    if (miniTemp) miniTemp.textContent = temp + '°';
-
-    // Health label
-    var healthLabel = document.getElementById('pcHealthLabel');
-    if (healthLabel) {
-      if (cpu > 85 || temp > 80) healthLabel.textContent = 'SYSTEM STRESSED';
-      else if (cpu > 65 || temp > 65) healthLabel.textContent = 'SYSTEM ELEVATED';
-      else healthLabel.textContent = 'SYSTEM NOMINAL';
-    }
-
-    // GPU Radar
-    var radarPct = document.getElementById('pcRadarPct');
-    if (radarPct) radarPct.textContent = gpu + '%';
-    var gpuTempEl = document.getElementById('pcGpuTemp');
-    if (gpuTempEl) gpuTempEl.textContent = Math.round(temp * 0.9) + '°C';
-
-    // Memory segments
-    var usedSeg = document.getElementById('pcMemUsedSeg');
-    var cacheSeg = document.getElementById('pcMemCacheSeg');
-    var freeSeg = document.getElementById('pcMemFreeSeg');
-    if (usedSeg) usedSeg.style.width = memUsed + '%';
-    if (cacheSeg) cacheSeg.style.width = memCache + '%';
-    if (freeSeg) freeSeg.style.width = memFree + '%';
-
-    var memUsedVal = document.getElementById('pcMemUsedVal');
-    if (memUsedVal) {
-      var usedGb = Math.round(32 * memUsed / 100 * 10) / 10;
-      memUsedVal.textContent = usedGb + ' GB';
-    }
-
-    // Disk ring
-    var diskColor = disk < 60 ? '#059669' : disk < 80 ? '#f5c518' : '#d42020';
-    setRingArc('pcDiskRingArc', disk, diskColor);
-    var diskVal = document.getElementById('pcDiskVal');
-    if (diskVal) {
-      var usedDisk = Math.round(1024 * disk / 100);
-      diskVal.textContent = usedDisk + ' / 1024 GB';
-    }
-
-    // Network values
-    var netDown = document.getElementById('pcNetDown');
-    var netUp = document.getElementById('pcNetUp');
-    if (netDown) netDown.textContent = '\u2193 ' + Math.round(10 + net * 1.2) + ' Mbps';
-    if (netUp) netUp.textContent = '\u2191 ' + Math.round(3 + net * 0.3) + ' Mbps';
-
-    // Uptime
-    var uptimeVal = document.getElementById('pcUptimeVal');
-    if (uptimeVal) {
+  const pcMetrics = [
+    { barId: 'pcCpuBar',    valId: 'pcCpuPct',    basePct: 23, label: function(v) { return v + '%'; } },
+    { barId: 'pcMemBar',    valId: 'pcMemVal',    basePct: 44, label: function(v) {
+      var used = Math.round(32 * v / 100 * 10) / 10;
+      return used + ' / 32 GB';
+    }},
+    { barId: 'pcGpuBar',    valId: 'pcGpuVal',    basePct: 45, label: function(v) { return 'NVIDIA RTX 4070 \u00b7 ' + v + '%'; } },
+    { barId: 'pcTempBar',   valId: 'pcTempVal',   basePct: 41, label: function(v) {
+      var temp = Math.round(35 + v * 0.7);
+      return temp + '\u00b0C';
+    }},
+    { barId: 'pcDiskBar',   valId: 'pcDiskVal',   basePct: 50, label: function(v) {
+      var used = Math.round(1024 * v / 100);
+      return used + ' / 1024 GB';
+    }},
+    { barId: 'pcNetBar',    valId: 'pcNetVal',    basePct: 35, label: function(v) {
+      var down = Math.round(10 + v * 1.2);
+      var up   = Math.round(3 + v * 0.3);
+      return '\u2193 ' + down + ' Mbps \u2191 ' + up + ' Mbps';
+    }},
+    { barId: 'pcUptimeBar',  valId: 'pcUptimeVal', basePct: 58, label: function() {
       var t = new Date();
-      var days = 3 + (t.getDate() % 2);
-      var hours = t.getHours();
-      var mins = t.getMinutes();
-      uptimeVal.textContent = days + 'd ' + String(hours).padStart(2, '0') + 'h ' + String(mins).padStart(2, '0') + 'm';
-    }
+      var days   = 3 + (t.getDate() % 2);
+      var hours  = t.getHours();
+      var mins   = t.getMinutes();
+      return days + 'd ' + String(hours).padStart(2, '0') + 'h ' + String(mins).padStart(2, '0') + 'm';
+    }},
+    { barId: 'pcThermalBar', valId: 'pcThermalVal', basePct: 25, label: function(v) {
+      if (v < 35) return 'Nominal';
+      if (v < 65) return 'Elevated';
+      return 'Critical';
+    }},
+  ];
 
-    // Thermal pill
-    var thermalVal = document.getElementById('pcThermalVal');
-    var thermalPill = document.getElementById('pcThermalPill');
-    if (thermalVal && thermalPill) {
-      var tempVal = Math.round(pcState.tempPct);
-      if (tempVal < 35) {
-        thermalVal.textContent = 'Nominal';
-        thermalPill.className = 'pc-thermal-pill';
-      } else if (tempVal < 65) {
-        thermalVal.textContent = 'Elevated';
-        thermalPill.className = 'pc-thermal-pill elevated';
-      } else {
-        thermalVal.textContent = 'Critical';
-        thermalPill.className = 'pc-thermal-pill critical';
-      }
-    }
+  function animatePcStatus() {
+    pcMetrics.forEach(function (m) {
+      var bar = document.getElementById(m.barId);
+      var val = document.getElementById(m.valId);
+      if (!bar || !val) return;
+      var drift = Math.round((Math.random() - 0.5) * 10);
+      var newPct = Math.min(95, Math.max(5, m.basePct + drift));
+      bar.style.width = newPct + '%';
+      val.textContent = m.label(newPct);
+    });
   }
 
-  setInterval(updatePcStatus, 5000);
+  setInterval(animatePcStatus, 5000);
 
 })();
