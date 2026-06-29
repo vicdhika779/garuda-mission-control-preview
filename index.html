@@ -283,104 +283,159 @@
         </div>
       </div>
 
-      <!-- PC Status -->
-      <div class="card card-wide card-pcstatus">
+      <!-- PC Status — JARVIS/HUD Premium Redesign -->
+      <div class="card card-wide card-pcstatus card-pc-hud">
         <div class="card-header">
-          <span class="card-title">PC Status</span>
+          <span class="card-title pc-hud-title">
+            <span class="pc-hud-icon">◈</span>
+            PC Status
+          </span>
           <span class="pc-badge-preview">PREVIEW</span>
         </div>
-        <div class="card-body">
-          <div class="pc-status-grid">
+        <div class="card-body card-pc-body">
+          <!-- Compact Status Header -->
+          <div class="pc-status-bar">
+            <div class="pc-health-bar">
+              <span class="pc-health-dot"></span>
+              <span class="pc-health-label" id="pcHealthLabel">SYSTEM NOMINAL</span>
+            </div>
+            <div class="pc-mini-stats">
+              <span class="pc-mini-stat"><span class="pc-mini-icon">▲</span> <span id="pcMiniCpu">23%</span></span>
+              <span class="pc-mini-stat"><span class="pc-mini-icon">▼</span> <span id="pcMiniNet">45 Mbps</span></span>
+              <span class="pc-mini-stat"><span class="pc-mini-icon">◉</span> <span id="pcMiniTemp">62°</span></span>
+            </div>
+          </div>
 
-            <!-- CPU -->
-            <div class="pc-metric">
-              <div class="pc-metric-header">
-                <span class="pc-metric-label">CPU</span>
-                <span class="pc-metric-value" id="pcCpuPct">23%</span>
+          <!-- Main Cluster: CPU Gauge | GPU Mini-Radar | Memory Segmented Bar -->
+          <div class="pc-main-cluster">
+
+            <!-- CPU Thermal Gauge -->
+            <div class="pc-gauge-wrapper">
+              <div class="pc-gauge-label">CPU</div>
+              <div class="pc-gauge-container">
+                <svg class="pc-gauge-svg" viewBox="0 0 120 120" width="120" height="120">
+                  <circle class="pc-gauge-track" cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+                  <circle class="pc-gauge-fill" id="pcGaugeArc" cx="60" cy="60" r="50" fill="none" stroke="#d42020" stroke-width="8"
+                    stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="241.9" transform="rotate(-90, 60, 60)"/>
+                </svg>
+                <div class="pc-gauge-center">
+                  <span class="pc-gauge-pct" id="pcGaugePct">23%</span>
+                  <span class="pc-gauge-sub">LOAD</span>
+                </div>
               </div>
-              <div class="pc-bar-track">
-                <div class="pc-bar-fill pc-bar-cpu" id="pcCpuBar" style="width:23%"></div>
-              </div>
+              <div class="pc-gauge-temp" id="pcGaugeTemp">62°C</div>
             </div>
 
-            <!-- Memory -->
-            <div class="pc-metric">
-              <div class="pc-metric-header">
-                <span class="pc-metric-label">Memory</span>
-                <span class="pc-metric-value" id="pcMemVal">14.2 / 32 GB</span>
+            <!-- GPU Mini-Radar / Heat Tile -->
+            <div class="pc-radar-wrapper">
+              <div class="pc-gauge-label">GPU</div>
+              <div class="pc-radar-container">
+                <svg class="pc-radar-svg" viewBox="0 0 120 120" width="120" height="120">
+                  <!-- Radar rings -->
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                  <circle cx="60" cy="60" r="35" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                  <circle cx="60" cy="60" r="20" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+                  <!-- Radar sweep -->
+                  <path class="pc-radar-sweep" d="M60,60 L60,10 A50,50 0 0,1 110,60 Z" fill="rgba(212,32,32,0.08)"/>
+                  <!-- Activity dots -->
+                  <circle cx="78" cy="38" r="3" fill="#d42020" opacity="0.8">
+                    <animate attributeName="opacity" values="0.8;0.3;0.8" dur="2s" repeatCount="indefinite"/>
+                  </circle>
+                  <circle cx="85" cy="65" r="2.5" fill="#f5c518" opacity="0.6">
+                    <animate attributeName="opacity" values="0.6;0.2;0.6" dur="2.5s" repeatCount="indefinite"/>
+                  </circle>
+                  <circle cx="42" cy="55" r="2" fill="#d42020" opacity="0.5">
+                    <animate attributeName="opacity" values="0.5;0.15;0.5" dur="3s" repeatCount="indefinite"/>
+                  </circle>
+                  <circle cx="60" cy="30" r="2" fill="#f5c518" opacity="0.4">
+                    <animate attributeName="opacity" values="0.4;0.1;0.4" dur="1.8s" repeatCount="indefinite"/>
+                  </circle>
+                  <!-- Center dot -->
+                  <circle cx="60" cy="60" r="4" fill="rgba(212,32,32,0.5)" stroke="#f5c518" stroke-width="0.5"/>
+                </svg>
+                <div class="pc-radar-info">
+                  <span class="pc-radar-pct" id="pcRadarPct">45%</span>
+                  <span class="pc-radar-vram">RTX 4070</span>
+                </div>
               </div>
-              <div class="pc-bar-track">
-                <div class="pc-bar-fill pc-bar-mem" id="pcMemBar" style="width:44%"></div>
-              </div>
+              <div class="pc-radar-temp" id="pcGpuTemp">58°C</div>
             </div>
 
-            <!-- GPU -->
-            <div class="pc-metric">
-              <div class="pc-metric-header">
-                <span class="pc-metric-label">GPU</span>
-                <span class="pc-metric-value" id="pcGpuVal">NVIDIA RTX 4070 &middot; 45%</span>
-              </div>
-              <div class="pc-bar-track">
-                <div class="pc-bar-fill pc-bar-gpu" id="pcGpuBar" style="width:45%"></div>
-              </div>
-            </div>
-
-            <!-- Temperature -->
-            <div class="pc-metric">
-              <div class="pc-metric-header">
-                <span class="pc-metric-label">Temperature</span>
-                <span class="pc-metric-value pc-temp-normal" id="pcTempVal">62&deg;C</span>
-              </div>
-              <div class="pc-bar-track">
-                <div class="pc-bar-fill pc-bar-temp" id="pcTempBar" style="width:41%"></div>
-              </div>
-            </div>
-
-            <!-- Disk -->
-            <div class="pc-metric">
-              <div class="pc-metric-header">
-                <span class="pc-metric-label">Disk (C:)</span>
-                <span class="pc-metric-value" id="pcDiskVal">512 / 1024 GB</span>
-              </div>
-              <div class="pc-bar-track">
-                <div class="pc-bar-fill pc-bar-disk" id="pcDiskBar" style="width:50%"></div>
-              </div>
-            </div>
-
-            <!-- Network -->
-            <div class="pc-metric">
-              <div class="pc-metric-header">
-                <span class="pc-metric-label">Network</span>
-                <span class="pc-metric-value" id="pcNetVal">&darr; 45 Mbps &uarr; 12 Mbps</span>
-              </div>
-              <div class="pc-bar-track">
-                <div class="pc-bar-fill pc-bar-net" id="pcNetBar" style="width:35%"></div>
-              </div>
-            </div>
-
-            <!-- Uptime -->
-            <div class="pc-metric">
-              <div class="pc-metric-header">
-                <span class="pc-metric-label">Uptime</span>
-                <span class="pc-metric-value" id="pcUptimeVal">3d 14h 22m</span>
-              </div>
-              <div class="pc-bar-track">
-                <div class="pc-bar-fill pc-bar-uptime" id="pcUptimeBar" style="width:58%"></div>
-              </div>
-            </div>
-
-            <!-- Thermal State -->
-            <div class="pc-metric">
-              <div class="pc-metric-header">
-                <span class="pc-metric-label">Thermal State</span>
-                <span class="pc-metric-value pc-temp-normal" id="pcThermalVal">Nominal</span>
-              </div>
-              <div class="pc-bar-track">
-                <div class="pc-bar-fill pc-bar-thermal" id="pcThermalBar" style="width:25%"></div>
+            <!-- Memory Segmented Bar -->
+            <div class="pc-mem-wrapper">
+              <div class="pc-gauge-label">MEMORY</div>
+              <div class="pc-mem-container">
+                <div class="pc-mem-bar-track">
+                  <div class="pc-mem-segment pc-mem-used" id="pcMemUsedSeg" style="width:44%"></div>
+                  <div class="pc-mem-segment pc-mem-cache" id="pcMemCacheSeg" style="width:18%"></div>
+                  <div class="pc-mem-segment pc-mem-free" id="pcMemFreeSeg" style="width:38%"></div>
+                </div>
+                <div class="pc-mem-legend">
+                  <span class="pc-mem-legend-item"><span class="pc-mem-dot used"></span> Used</span>
+                  <span class="pc-mem-legend-item"><span class="pc-mem-dot cache"></span> Cache</span>
+                  <span class="pc-mem-legend-item"><span class="pc-mem-dot free"></span> Free</span>
+                </div>
+                <div class="pc-mem-values">
+                  <span class="pc-mem-used-val" id="pcMemUsedVal">14.2 GB</span>
+                  <span class="pc-mem-total-val">/ 32 GB</span>
+                </div>
               </div>
             </div>
 
           </div>
+
+          <!-- Secondary Row: Disk Ring | Network Pulse | Uptime Chip | Thermal Pill -->
+          <div class="pc-secondary-row">
+
+            <!-- Disk Ring -->
+            <div class="pc-secondary-item pc-disk-item">
+              <svg class="pc-disk-ring-svg" viewBox="0 0 44 44" width="44" height="44">
+                <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="3"/>
+                <circle class="pc-disk-ring-fill" id="pcDiskRingArc" cx="22" cy="22" r="18" fill="none" stroke="#059669" stroke-width="3"
+                  stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="56.55" transform="rotate(-90, 22, 22)"/>
+              </svg>
+              <div class="pc-disk-info">
+                <span class="pc-disk-label">DISK (C:)</span>
+                <span class="pc-disk-val" id="pcDiskVal">512 / 1024 GB</span>
+              </div>
+            </div>
+
+            <!-- Network Pulse Line -->
+            <div class="pc-secondary-item pc-net-item">
+              <div class="pc-net-header">
+                <span class="pc-net-label">NETWORK</span>
+              </div>
+              <div class="pc-net-wave-container">
+                <svg class="pc-net-wave" viewBox="0 0 80 24" width="80" height="24">
+                  <path class="pc-net-path" id="pcNetPath" d="M0,20 Q10,8 20,16 T40,12 T60,16 T80,10" fill="none" stroke="#d42020" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="pc-net-values">
+                <span class="pc-net-down" id="pcNetDown">↓ 45 Mbps</span>
+                <span class="pc-net-up" id="pcNetUp">↑ 12 Mbps</span>
+              </div>
+            </div>
+
+            <!-- Uptime Chip -->
+            <div class="pc-secondary-item pc-chip-item pc-chip-uptime">
+              <span class="pc-chip-icon">⏱</span>
+              <div class="pc-chip-info">
+                <span class="pc-chip-label">UPTIME</span>
+                <span class="pc-chip-value" id="pcUptimeVal">3d 14h 22m</span>
+              </div>
+            </div>
+
+            <!-- Thermal State Pill -->
+            <div class="pc-secondary-item pc-chip-item pc-chip-thermal">
+              <span class="pc-thermal-pill" id="pcThermalPill">
+                <span class="pc-thermal-dot"></span>
+                <span id="pcThermalVal">Nominal</span>
+              </span>
+            </div>
+
+          </div>
+
+          <!-- Subtle footer note -->
           <div class="pc-preview-note">&#9432; Preview data &mdash; local backend required for live telemetry</div>
         </div>
       </div>

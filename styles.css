@@ -922,72 +922,544 @@ body::after {
    ============================================ */
 
 /* ============================================
-   PC Status Card
+   PC Status Card — JARVIS/HUD Premium Redesign
    ============================================ */
 .card-pcstatus {
   grid-column: span 2;
 }
 
-.pc-status-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px 18px;
-}
-
-.pc-metric {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.pc-metric-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.pc-metric-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: var(--text-muted);
-}
-
-.pc-metric-value {
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.pc-bar-track {
-  width: 100%;
-  height: 5px;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 3px;
+.card-pc-hud {
+  border-top: 2px solid var(--accent-red);
+  position: relative;
   overflow: hidden;
 }
 
-.pc-bar-fill {
-  height: 100%;
-  border-radius: 3px;
-  transition: width 0.6s ease, background 0.3s ease;
+.card-pc-hud::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-red), var(--accent-gold), transparent);
+  opacity: 0.6;
 }
 
-.pc-bar-cpu      { background: linear-gradient(90deg, var(--accent-red-dim), var(--accent-red)); }
-.pc-bar-mem      { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
-.pc-bar-gpu      { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
-.pc-bar-temp     { background: linear-gradient(90deg, var(--accent-gold-dim), var(--accent-gold)); }
-.pc-bar-disk     { background: linear-gradient(90deg, #059669, #34d399); }
-.pc-bar-net      { background: linear-gradient(90deg, var(--accent-red-dim), #d42020); }
-.pc-bar-uptime   { background: linear-gradient(90deg, var(--text-muted), var(--text-secondary)); }
-.pc-bar-thermal  { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+/* Title with icon */
+.pc-hud-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 
-.pc-temp-normal { color: var(--accent-gold); }
-.pc-temp-warn   { color: #f97316; }
-.pc-temp-critical { color: var(--accent-red); }
+.pc-hud-icon {
+  color: var(--accent-red);
+  font-size: 0.7rem;
+}
 
+/* Compact status header */
+.pc-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.pc-health-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pc-health-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+  animation: pc-health-pulse 2s ease-in-out infinite;
+}
+
+@keyframes pc-health-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.85); }
+}
+
+.pc-health-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  color: #22c55e;
+  text-transform: uppercase;
+  font-family: 'Consolas', monospace;
+}
+
+.pc-mini-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pc-mini-stat {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-family: 'Consolas', monospace;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pc-mini-icon {
+  color: var(--accent-red);
+  font-size: 0.55rem;
+}
+
+/* Main cluster: 3-column layout */
+.pc-main-cluster {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+/* --- CPU Gauge --- */
+.pc-gauge-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pc-gauge-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.pc-gauge-container {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-gauge-svg {
+  position: absolute;
+  inset: 0;
+}
+
+.pc-gauge-fill {
+  transition: stroke-dashoffset 0.8s ease, stroke 0.5s ease;
+  filter: drop-shadow(0 0 6px rgba(212, 32, 32, 0.3));
+}
+
+.pc-gauge-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+}
+
+.pc-gauge-pct {
+  font-family: 'Consolas', monospace;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.pc-gauge-sub {
+  font-size: 0.5rem;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.pc-gauge-temp {
+  font-size: 0.62rem;
+  font-family: 'Consolas', monospace;
+  color: var(--accent-gold);
+  margin-top: 2px;
+}
+
+/* --- GPU Radar --- */
+.pc-radar-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pc-radar-container {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-radar-svg {
+  position: absolute;
+  inset: 0;
+}
+
+.pc-radar-sweep {
+  animation: pc-radar-spin 4s linear infinite;
+  transform-origin: 60px 60px;
+}
+
+@keyframes pc-radar-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.pc-radar-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+}
+
+.pc-radar-pct {
+  font-family: 'Consolas', monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.pc-radar-vram {
+  font-size: 0.5rem;
+  letter-spacing: 0.3px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.pc-radar-temp {
+  font-size: 0.62rem;
+  font-family: 'Consolas', monospace;
+  color: var(--accent-gold);
+  margin-top: 2px;
+}
+
+/* --- Memory Segmented Bar --- */
+.pc-mem-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pc-mem-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.pc-mem-bar-track {
+  display: flex;
+  width: 100%;
+  max-width: 160px;
+  height: 22px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.pc-mem-segment {
+  height: 100%;
+  transition: width 0.6s ease;
+}
+
+.pc-mem-segment:first-child {
+  border-radius: 3px 0 0 3px;
+}
+
+.pc-mem-segment:last-child {
+  border-radius: 0 3px 3px 0;
+}
+
+.pc-mem-used {
+  background: linear-gradient(180deg, #d42020, #8b1a1a);
+}
+
+.pc-mem-cache {
+  background: linear-gradient(180deg, #f5c518, #a38010);
+}
+
+.pc-mem-free {
+  background: linear-gradient(180deg, rgba(79, 91, 110, 0.5), rgba(79, 91, 110, 0.2));
+}
+
+.pc-mem-legend {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.pc-mem-legend-item {
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-family: 'Consolas', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.pc-mem-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.pc-mem-dot.used {
+  background: #d42020;
+}
+
+.pc-mem-dot.cache {
+  background: #f5c518;
+}
+
+.pc-mem-dot.free {
+  background: rgba(79, 91, 110, 0.5);
+}
+
+.pc-mem-values {
+  font-family: 'Consolas', monospace;
+  font-size: 0.72rem;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.pc-mem-used-val {
+  color: var(--accent-red);
+}
+
+.pc-mem-total-val {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 0.65rem;
+}
+
+/* --- Secondary Row --- */
+.pc-secondary-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pc-secondary-item {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.pc-secondary-item:hover {
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.08);
+}
+
+/* Disk ring item */
+.pc-disk-item {
+  gap: 10px;
+}
+
+.pc-disk-ring-svg {
+  flex-shrink: 0;
+}
+
+.pc-disk-ring-fill {
+  transition: stroke-dashoffset 0.6s ease, stroke 0.3s ease;
+  filter: drop-shadow(0 0 4px rgba(5, 150, 105, 0.3));
+}
+
+.pc-disk-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.pc-disk-label {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.pc-disk-val {
+  font-family: 'Consolas', monospace;
+  font-size: 0.7rem;
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Network pulse item */
+.pc-net-item {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.pc-net-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.pc-net-label {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.pc-net-wave-container {
+  width: 100%;
+  overflow: hidden;
+}
+
+.pc-net-wave {
+  width: 100%;
+  display: block;
+}
+
+.pc-net-path {
+  animation: pc-net-pulse 3s ease-in-out infinite;
+}
+
+@keyframes pc-net-pulse {
+  0%, 100% { d: path("M0,20 Q10,8 20,16 T40,12 T60,16 T80,10"); }
+  50% { d: path("M0,16 Q10,20 20,12 T40,18 T60,10 T80,14"); }
+}
+
+.pc-net-values {
+  display: flex;
+  gap: 10px;
+  font-family: 'Consolas', monospace;
+  font-size: 0.62rem;
+}
+
+.pc-net-down {
+  color: var(--accent-red);
+  font-weight: 600;
+}
+
+.pc-net-up {
+  color: var(--accent-gold);
+  font-weight: 600;
+}
+
+/* Chip items (uptime, thermal) */
+.pc-chip-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pc-chip-icon {
+  font-size: 0.9rem;
+  opacity: 0.6;
+}
+
+.pc-chip-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pc-chip-label {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.pc-chip-value {
+  font-family: 'Consolas', monospace;
+  font-size: 0.7rem;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.pc-chip-uptime {
+  justify-content: center;
+}
+
+/* Thermal pill */
+.pc-thermal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-family: 'Consolas', monospace;
+  font-weight: 600;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.pc-thermal-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 4px rgba(34, 197, 94, 0.5);
+}
+
+/* Thermal state variants (set by JS) */
+.pc-thermal-pill.elevated {
+  background: rgba(245, 197, 24, 0.1);
+  border-color: rgba(245, 197, 24, 0.25);
+  color: var(--accent-gold);
+}
+.pc-thermal-pill.elevated .pc-thermal-dot {
+  background: var(--accent-gold);
+  box-shadow: 0 0 4px rgba(245, 197, 24, 0.5);
+}
+
+.pc-thermal-pill.critical {
+  background: rgba(212, 32, 32, 0.12);
+  border-color: rgba(212, 32, 32, 0.25);
+  color: var(--accent-red);
+}
+.pc-thermal-pill.critical .pc-thermal-dot {
+  background: var(--accent-red);
+  box-shadow: 0 0 6px rgba(212, 32, 32, 0.5);
+}
+
+/* PREVIEW badge */
 .pc-badge-preview {
   font-size: 0.55rem;
   font-weight: 700;
@@ -1001,31 +1473,72 @@ body::after {
   border: 1px solid rgba(79, 91, 110, 0.25);
 }
 
+/* Preview note */
 .pc-preview-note {
-  margin-top: 10px;
   padding-top: 8px;
-  border-top: 1px solid var(--border-color);
-  font-size: 0.65rem;
+  border-top: 1px solid rgba(255,255,255,0.04);
+  font-size: 0.6rem;
   color: var(--text-muted);
   text-align: center;
   letter-spacing: 0.3px;
   font-family: 'Consolas', monospace;
-  opacity: 0.7;
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
 }
 
-/* Bar fill animation for live feel */
-.pc-bar-fill {
-  animation: pc-bar-glint 3s ease-in-out infinite;
+.card-pc-hud:hover .pc-preview-note {
+  opacity: 0.8;
 }
 
-@keyframes pc-bar-glint {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.75; }
-}
-
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .pc-bar-fill {
-    animation: none;
+  .pc-health-dot { animation: none; }
+  .pc-radar-sweep { animation: none; }
+  .pc-net-path { animation: none; }
+  .pc-gauge-fill { transition: none; }
+  .pc-disk-ring-fill { transition: none; }
+  .pc-mem-segment { transition: none; }
+}
+
+/* ---- Mobile responsive ---- */
+@media (max-width: 900px) {
+  .pc-main-cluster {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .pc-secondary-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .pc-gauge-container,
+  .pc-radar-container {
+    width: 100px;
+    height: 100px;
+  }
+
+  .pc-gauge-svg,
+  .pc-radar-svg {
+    width: 100px;
+    height: 100px;
+  }
+
+  .pc-gauge-pct {
+    font-size: 1rem;
+  }
+
+  .pc-radar-pct {
+    font-size: 0.9rem;
+  }
+
+  .pc-mem-bar-track {
+    max-width: 100%;
+  }
+
+  .pc-status-bar {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
@@ -1033,9 +1546,35 @@ body::after {
   .card-pcstatus {
     grid-column: span 1;
   }
-  .pc-status-grid {
+
+  .pc-main-cluster {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 14px;
+  }
+
+  .pc-secondary-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .pc-gauge-container,
+  .pc-radar-container {
+    width: 90px;
+    height: 90px;
+  }
+
+  .pc-gauge-svg,
+  .pc-radar-svg {
+    width: 90px;
+    height: 90px;
+  }
+
+  .pc-gauge-pct {
+    font-size: 0.9rem;
+  }
+
+  .pc-radar-pct {
+    font-size: 0.8rem;
   }
 }
 @media (min-width: 769px) {
