@@ -138,6 +138,17 @@
   function animateMemoryGraph() {
     const bars = document.querySelectorAll('.graph-bar');
     if (!bars.length) return;
+
+    // Add connecting line if not already present
+    let svg = document.querySelector('.graph-connector');
+    const graphVis = document.querySelector('.graph-visual');
+    if (graphVis && !svg) {
+      svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'graph-connector');
+      svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;';
+      graphVis.appendChild(svg);
+    }
+
     bars.forEach(function (bar, index) {
       const base = parseInt(bar.style.height);
       const drift = Math.round((Math.random() - 0.5) * 8);
@@ -145,8 +156,113 @@
       if (index === bars.length - 1) newH = Math.min(90, Math.max(10, newH + 3));
       bar.style.height = newH + '%';
     });
+
+    // Draw connecting lines between bars
+    if (svg && graphVis) {
+      const rect = graphVis.getBoundingClientRect();
+      const barElements = graphVis.querySelectorAll('.graph-bar');
+      const svgRect = svg.getBoundingClientRect();
+      const offsetLeft = svgRect ? -svgRect.left + rect.left : 0;
+      const offsetTop = svgRect ? -svgRect.top + rect.top : 0;
+
+      let pathD = '';
+      barElements.forEach(function (b, i) {
+        const bRect = b.getBoundingClientRect();
+        const x = bRect.left + bRect.width / 2 + offsetLeft;
+        const y = bRect.top + offsetTop;
+        if (i === 0) pathD += 'M' + x.toFixed(0) + ',' + y.toFixed(0);
+        else pathD += ' L' + x.toFixed(0) + ',' + y.toFixed(0);
+      });
+
+      svg.innerHTML = '<path d="' + pathD + '" stroke="rgba(212,32,32,0.15)" stroke-width="1.5" fill="none" stroke-linejoin="round"/>';
+    }
   }
 
   setInterval(animateMemoryGraph, 4000);
+
+  // ============================================
+  // Radar sweep — periodically pulse the sweep
+  // ============================================
+  const radarCard = document.querySelector('.card-worker-radar');
+  if (radarCard) {
+    setInterval(function() {
+      radarCard.style.transition = 'box-shadow 0.3s ease';
+      radarCard.style.boxShadow = '0 0 10px rgba(212,32,32,0.08)';
+      setTimeout(function() {
+        radarCard.style.boxShadow = 'none';
+      }, 600);
+    }, 6000);
+  }
+
+  // ============================================
+  // Staggered row re-animation on refresh
+  // ============================================
+  function animateRows() {
+    const rows = document.querySelectorAll('.activity-row');
+    rows.forEach(function(row, i) {
+      row.style.animation = 'none';
+      row.offsetHeight; // force reflow
+      row.style.animation = '';
+      row.style.animationDelay = (i * 0.05) + 's';
+    });
+  }
+
+  // Re-animate rows when timeline refreshes
+  const origGenerate = generateActivity;
+  generateActivity = function() {
+    origGenerate();
+    animateRows();
+  };
+
+  // ============================================
+  // PC Status — subtle preview animation
+  // ============================================
+  const pcMetrics = [
+    { barId: 'pcCpuBar',    valId: 'pcCpuPct',    basePct: 23, label: function(v) { return v + '%'; } },
+    { barId: 'pcMemBar',    valId: 'pcMemVal',    basePct: 44, label: function(v) {
+      var used = Math.round(32 * v / 100 * 10) / 10;
+      return used + ' / 32 GB';
+    }},
+    { barId: 'pcGpuBar',    valId: 'pcGpuVal',    basePct: 45, label: function(v) { return 'NVIDIA RTX 4070 \u00b7 ' + v + '%'; } },
+    { barId: 'pcTempBar',   valId: 'pcTempVal',   basePct: 41, label: function(v) {
+      var temp = Math.round(35 + v * 0.7);
+      return temp + '\u00b0C';
+    }},
+    { barId: 'pcDiskBar',   valId: 'pcDiskVal',   basePct: 50, label: function(v) {
+      var used = Math.round(1024 * v / 100);
+      return used + ' / 1024 GB';
+    }},
+    { barId: 'pcNetBar',    valId: 'pcNetVal',    basePct: 35, label: function(v) {
+      var down = Math.round(10 + v * 1.2);
+      var up   = Math.round(3 + v * 0.3);
+      return '\u2193 ' + down + ' Mbps \u2191 ' + up + ' Mbps';
+    }},
+    { barId: 'pcUptimeBar',  valId: 'pcUptimeVal', basePct: 58, label: function() {
+      var t = new Date();
+      var days   = 3 + (t.getDate() % 2);
+      var hours  = t.getHours();
+      var mins   = t.getMinutes();
+      return days + 'd ' + String(hours).padStart(2, '0') + 'h ' + String(mins).padStart(2, '0') + 'm';
+    }},
+    { barId: 'pcThermalBar', valId: 'pcThermalVal', basePct: 25, label: function(v) {
+      if (v < 35) return 'Nominal';
+      if (v < 65) return 'Elevated';
+      return 'Critical';
+    }},
+  ];
+
+  function animatePcStatus() {
+    pcMetrics.forEach(function (m) {
+      var bar = document.getElementById(m.barId);
+      var val = document.getElementById(m.valId);
+      if (!bar || !val) return;
+      var drift = Math.round((Math.random() - 0.5) * 10);
+      var newPct = Math.min(95, Math.max(5, m.basePct + drift));
+      bar.style.width = newPct + '%';
+      val.textContent = m.label(newPct);
+    });
+  }
+
+  setInterval(animatePcStatus, 5000);
 
 })();

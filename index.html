@@ -208,7 +208,7 @@
       </div>
 
       <!-- Token Balance -->
-      <div class="card card-status-ok">
+      <div class="card card-status-ok card-shimmer">
         <div class="card-header">
           <span class="card-title">Token Balance</span>
           <span class="card-badge ok">OK</span>
@@ -234,7 +234,7 @@
       </div>
 
       <!-- Worker Radar -->
-      <div class="card card-status-ok">
+      <div class="card card-status-ok card-worker-radar">
         <div class="card-header">
           <span class="card-title">Worker Radar</span>
           <span class="card-badge ok">4</span>
@@ -280,6 +280,108 @@
           <div class="graph-meta">
             <span>Peak: 71% · Avg: 53% · Nodes: 9</span>
           </div>
+        </div>
+      </div>
+
+      <!-- PC Status -->
+      <div class="card card-wide card-pcstatus">
+        <div class="card-header">
+          <span class="card-title">PC Status</span>
+          <span class="pc-badge-preview">PREVIEW</span>
+        </div>
+        <div class="card-body">
+          <div class="pc-status-grid">
+
+            <!-- CPU -->
+            <div class="pc-metric">
+              <div class="pc-metric-header">
+                <span class="pc-metric-label">CPU</span>
+                <span class="pc-metric-value" id="pcCpuPct">23%</span>
+              </div>
+              <div class="pc-bar-track">
+                <div class="pc-bar-fill pc-bar-cpu" id="pcCpuBar" style="width:23%"></div>
+              </div>
+            </div>
+
+            <!-- Memory -->
+            <div class="pc-metric">
+              <div class="pc-metric-header">
+                <span class="pc-metric-label">Memory</span>
+                <span class="pc-metric-value" id="pcMemVal">14.2 / 32 GB</span>
+              </div>
+              <div class="pc-bar-track">
+                <div class="pc-bar-fill pc-bar-mem" id="pcMemBar" style="width:44%"></div>
+              </div>
+            </div>
+
+            <!-- GPU -->
+            <div class="pc-metric">
+              <div class="pc-metric-header">
+                <span class="pc-metric-label">GPU</span>
+                <span class="pc-metric-value" id="pcGpuVal">NVIDIA RTX 4070 &middot; 45%</span>
+              </div>
+              <div class="pc-bar-track">
+                <div class="pc-bar-fill pc-bar-gpu" id="pcGpuBar" style="width:45%"></div>
+              </div>
+            </div>
+
+            <!-- Temperature -->
+            <div class="pc-metric">
+              <div class="pc-metric-header">
+                <span class="pc-metric-label">Temperature</span>
+                <span class="pc-metric-value pc-temp-normal" id="pcTempVal">62&deg;C</span>
+              </div>
+              <div class="pc-bar-track">
+                <div class="pc-bar-fill pc-bar-temp" id="pcTempBar" style="width:41%"></div>
+              </div>
+            </div>
+
+            <!-- Disk -->
+            <div class="pc-metric">
+              <div class="pc-metric-header">
+                <span class="pc-metric-label">Disk (C:)</span>
+                <span class="pc-metric-value" id="pcDiskVal">512 / 1024 GB</span>
+              </div>
+              <div class="pc-bar-track">
+                <div class="pc-bar-fill pc-bar-disk" id="pcDiskBar" style="width:50%"></div>
+              </div>
+            </div>
+
+            <!-- Network -->
+            <div class="pc-metric">
+              <div class="pc-metric-header">
+                <span class="pc-metric-label">Network</span>
+                <span class="pc-metric-value" id="pcNetVal">&darr; 45 Mbps &uarr; 12 Mbps</span>
+              </div>
+              <div class="pc-bar-track">
+                <div class="pc-bar-fill pc-bar-net" id="pcNetBar" style="width:35%"></div>
+              </div>
+            </div>
+
+            <!-- Uptime -->
+            <div class="pc-metric">
+              <div class="pc-metric-header">
+                <span class="pc-metric-label">Uptime</span>
+                <span class="pc-metric-value" id="pcUptimeVal">3d 14h 22m</span>
+              </div>
+              <div class="pc-bar-track">
+                <div class="pc-bar-fill pc-bar-uptime" id="pcUptimeBar" style="width:58%"></div>
+              </div>
+            </div>
+
+            <!-- Thermal State -->
+            <div class="pc-metric">
+              <div class="pc-metric-header">
+                <span class="pc-metric-label">Thermal State</span>
+                <span class="pc-metric-value pc-temp-normal" id="pcThermalVal">Nominal</span>
+              </div>
+              <div class="pc-bar-track">
+                <div class="pc-bar-fill pc-bar-thermal" id="pcThermalBar" style="width:25%"></div>
+              </div>
+            </div>
+
+          </div>
+          <div class="pc-preview-note">&#9432; Preview data &mdash; local backend required for live telemetry</div>
         </div>
       </div>
     </section>

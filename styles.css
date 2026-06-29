@@ -30,6 +30,15 @@
   --transition-speed: 0.25s;
 }
 
+/* prefers-reduced-motion: disable all non-essential animations */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 html {
   font-size: 14px;
   scroll-behavior: smooth;
@@ -43,6 +52,48 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   line-height: 1.5;
+  position: relative;
+}
+
+/* --- Animated background grid --- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(212, 32, 32, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212, 32, 32, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: grid-drift 12s linear infinite;
+}
+
+@keyframes grid-drift {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(40px, 40px); }
+}
+
+/* --- Scanline overlay --- */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.06) 2px,
+    rgba(0, 0, 0, 0.06) 4px
+  );
+}
+
+/* Ensure main content sits above background layers */
+.sidebar, .sidebar-overlay, .main-content {
+  position: relative;
+  z-index: 1;
 }
 
 /* --- Scrollbar --- */
@@ -338,6 +389,35 @@ body {
   50% { transform: scale(1.15); opacity: 1; }
 }
 
+/* --- Enhanced arc reactor: extra rings & breathing --- */
+.arc-ring-outer::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px dashed rgba(245, 197, 24, 0.15);
+  animation: spin-slow 8s linear infinite reverse;
+}
+
+.arc-ring-mid::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1px dotted rgba(212, 32, 32, 0.2);
+  animation: spin-fast 3s linear infinite;
+}
+
+/* Breathing glow on the arc core SVG */
+.arc-core svg {
+  animation: breathe-core 3s ease-in-out infinite;
+}
+
+@keyframes breathe-core {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
 .heartbeat-stats {
   display: flex;
   gap: 28px;
@@ -481,14 +561,7 @@ body {
   gap: 8px;
 }
 
-.graph-visual {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 52px;
-  padding: 4px 2px;
-}
-
+/* Pulsing glow on graph bars */
 .graph-bar {
   flex: 1;
   background: linear-gradient(to top, var(--accent-red-dim), var(--accent-red));
@@ -496,12 +569,127 @@ body {
   min-height: 6px;
   transition: height 0.5s ease;
   opacity: 0.7;
+  animation: bar-pulse 3s ease-in-out infinite;
+  animation-delay: calc(var(--bar-index, 0) * 0.3s);
 }
 
 .graph-bar.active {
   opacity: 1;
   background: linear-gradient(to top, var(--accent-red), var(--accent-gold));
   box-shadow: 0 0 6px rgba(212, 32, 32, 0.3);
+  animation: bar-pulse-active 1.5s ease-in-out infinite;
+}
+
+.graph-bar:nth-child(1) { --bar-index: 1; }
+.graph-bar:nth-child(2) { --bar-index: 2; }
+.graph-bar:nth-child(3) { --bar-index: 3; }
+.graph-bar:nth-child(4) { --bar-index: 4; }
+.graph-bar:nth-child(5) { --bar-index: 5; }
+.graph-bar:nth-child(6) { --bar-index: 6; }
+.graph-bar:nth-child(7) { --bar-index: 7; }
+.graph-bar:nth-child(8) { --bar-index: 8; }
+.graph-bar:nth-child(9) { --bar-index: 9; }
+
+@keyframes bar-pulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+@keyframes bar-pulse-active {
+  0%, 100% { opacity: 1; box-shadow: 0 0 6px rgba(212, 32, 32, 0.3); }
+  50% { opacity: 0.8; box-shadow: 0 0 12px rgba(245, 197, 24, 0.5); }
+}
+
+/* --- Shimmer effect for Token Balance / progress bars --- */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.card-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.03) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Subtle glow for alert/warn badges */
+.card-badge.warn {
+  background: rgba(245, 197, 24, 0.12);
+  color: var(--accent-gold);
+  border: 1px solid rgba(245, 197, 24, 0.2);
+  animation: badge-glow-warn 3s ease-in-out infinite;
+}
+
+@keyframes badge-glow-warn {
+  0%, 100% { box-shadow: 0 0 2px rgba(245, 197, 24, 0.1); }
+  50% { box-shadow: 0 0 8px rgba(245, 197, 24, 0.25); }
+}
+
+.card-badge.ok {
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  animation: badge-glow-ok 4s ease-in-out infinite;
+}
+
+@keyframes badge-glow-ok {
+  0%, 100% { box-shadow: 0 0 2px rgba(34, 197, 94, 0.1); }
+  50% { box-shadow: 0 0 8px rgba(34, 197, 94, 0.2); }
+}
+
+/* --- Worker Radar sweep animation --- */
+.card-worker-radar {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-worker-radar::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 200%;
+  height: 200%;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(212, 32, 32, 0.04) 10deg,
+    transparent 20deg
+  );
+  animation: radar-sweep 4s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes radar-sweep {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.card-worker-radar .card-header,
+.card-worker-radar .card-body {
+  position: relative;
+  z-index: 1;
+}
+
+/* Connecting line between graph bars */
+.graph-visual {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 52px;
+  padding: 4px 2px;
+  position: relative;
 }
 
 .graph-meta {
@@ -574,6 +762,26 @@ body {
   border: 1px solid var(--border-color);
   font-size: 0.78rem;
   transition: all 0.15s ease;
+  animation: slide-in-row 0.4s ease-out both;
+  animation-delay: calc(var(--row-index, 0) * 0.05s);
+}
+
+.activity-row:nth-child(1) { --row-index: 1; }
+.activity-row:nth-child(2) { --row-index: 2; }
+.activity-row:nth-child(3) { --row-index: 3; }
+.activity-row:nth-child(4) { --row-index: 4; }
+.activity-row:nth-child(5) { --row-index: 5; }
+.activity-row:nth-child(6) { --row-index: 6; }
+.activity-row:nth-child(7) { --row-index: 7; }
+.activity-row:nth-child(8) { --row-index: 8; }
+.activity-row:nth-child(9) { --row-index: 9; }
+.activity-row:nth-child(10) { --row-index: 10; }
+.activity-row:nth-child(11) { --row-index: 11; }
+.activity-row:nth-child(12) { --row-index: 12; }
+
+@keyframes slide-in-row {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 .activity-row:hover {
@@ -712,6 +920,124 @@ body {
 /* ============================================
    Utility
    ============================================ */
+
+/* ============================================
+   PC Status Card
+   ============================================ */
+.card-pcstatus {
+  grid-column: span 2;
+}
+
+.pc-status-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 18px;
+}
+
+.pc-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pc-metric-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pc-metric-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+}
+
+.pc-metric-value {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pc-bar-track {
+  width: 100%;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.pc-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s ease, background 0.3s ease;
+}
+
+.pc-bar-cpu      { background: linear-gradient(90deg, var(--accent-red-dim), var(--accent-red)); }
+.pc-bar-mem      { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.pc-bar-gpu      { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+.pc-bar-temp     { background: linear-gradient(90deg, var(--accent-gold-dim), var(--accent-gold)); }
+.pc-bar-disk     { background: linear-gradient(90deg, #059669, #34d399); }
+.pc-bar-net      { background: linear-gradient(90deg, var(--accent-red-dim), #d42020); }
+.pc-bar-uptime   { background: linear-gradient(90deg, var(--text-muted), var(--text-secondary)); }
+.pc-bar-thermal  { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+
+.pc-temp-normal { color: var(--accent-gold); }
+.pc-temp-warn   { color: #f97316; }
+.pc-temp-critical { color: var(--accent-red); }
+
+.pc-badge-preview {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  font-family: 'Consolas', monospace;
+  background: rgba(79, 91, 110, 0.15);
+  color: var(--text-muted);
+  border: 1px solid rgba(79, 91, 110, 0.25);
+}
+
+.pc-preview-note {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-align: center;
+  letter-spacing: 0.3px;
+  font-family: 'Consolas', monospace;
+  opacity: 0.7;
+}
+
+/* Bar fill animation for live feel */
+.pc-bar-fill {
+  animation: pc-bar-glint 3s ease-in-out infinite;
+}
+
+@keyframes pc-bar-glint {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.75; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-bar-fill {
+    animation: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .card-pcstatus {
+    grid-column: span 1;
+  }
+  .pc-status-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
 @media (min-width: 769px) {
   .sidebar-toggle {
     display: none;
